@@ -59,6 +59,7 @@ const menuJsonLd = {
     "@type": "MenuSection",
     name: categoria.nombre,
     url: `${SITE_URL}/menu#${categoria.slug}`,
+    image: `${SITE_URL}${categoria.foto.src}`,
     hasMenuItem: categoria.platos.map((plato) => ({
       "@type": "MenuItem",
       name: plato.nombre,
@@ -182,50 +183,103 @@ export default function MenuPage() {
         categorias={MENU.map(({ slug, nombre }) => ({ slug, nombre }))}
       />
 
-      {/* Categorías en dos columnas: nombre a la izquierda, precio a la derecha */}
-      <main className="fondo-reticula">
-        <div className="mx-auto w-full max-w-6xl px-5 py-16 sm:py-24">
-          <div className="columns-1 gap-x-16 md:columns-2 lg:gap-x-24">
-            {MENU.map((categoria) => (
+      {/* Cada categoría es una fila: foto vertical de un lado, título y platos del
+          otro, alternando izquierda y derecha. */}
+      <main className="fondo-reticula overflow-x-clip">
+        <div className="mx-auto w-full max-w-6xl px-5 py-12 sm:py-20">
+          {MENU.map((categoria, i) => {
+            const impar = i % 2 === 1;
+            // En las listas largas la foto se queda fija mientras se lee la lista
+            const larga = categoria.platos.length > 5;
+            return (
               <section
                 key={categoria.slug}
                 id={categoria.slug}
-                data-reveal="up"
-                className="mb-14 scroll-mt-24 break-inside-avoid"
+                className="scroll-mt-24 border-t border-gold/10 py-12 first:border-t-0 first:pt-0 sm:py-16"
               >
-                <p className="text-[11px] font-semibold tracking-[0.3em] text-gold uppercase">
-                  Menú
-                </p>
-                <h2
-                  aria-label={categoria.nombre}
-                  className="mt-1 font-display text-4xl leading-tight text-white sm:text-5xl"
+                <div
+                  className={cn(
+                    "grid gap-8 lg:grid-cols-12 lg:gap-16",
+                    larga ? "lg:items-start" : "lg:items-center"
+                  )}
                 >
-                  <span aria-hidden>{sinTildes(textoTriumph(categoria.nombre))}</span>
-                </h2>
-                <span className="mt-3 block h-[3px] w-12 rounded-full bg-gold" aria-hidden />
-
-                <ul className="mt-6 divide-y divide-white/10">
-                  {categoria.platos.map((plato) => (
-                    <li key={plato.nombre} className="py-4">
-                      <div className="flex items-baseline justify-between gap-4">
-                        <h3 className="text-base font-semibold text-white">
-                          {plato.nombre}
-                        </h3>
-                        <span className="shrink-0 text-base font-bold text-gold tabular-nums">
-                          {formatoPrecio(plato.precio)}
-                        </span>
+                  <div
+                    className={cn(
+                      "mx-auto w-full max-w-md lg:col-span-5 lg:max-w-none",
+                      impar && "lg:order-2",
+                      larga && "lg:sticky lg:top-28"
+                    )}
+                  >
+                    <div className="relative">
+                      <div
+                        data-reveal="image"
+                        className="relative aspect-square overflow-hidden rounded-md ring-1 ring-gold/20 lg:aspect-[4/5]"
+                      >
+                        <Image
+                          src={categoria.foto.src}
+                          alt={categoria.foto.alt}
+                          fill
+                          sizes="(min-width: 1024px) 480px, (min-width: 448px) 448px, 100vw"
+                          className="object-cover"
+                        />
                       </div>
-                      {plato.descripcion && (
-                        <p className="mt-1.5 text-sm leading-relaxed text-white/60">
-                          {plato.descripcion}
-                        </p>
+                      {categoria.fotoSecundaria && (
+                        <div
+                          data-reveal="image"
+                          style={{ "--d": "250ms" } as React.CSSProperties}
+                          className={cn(
+                            "absolute bottom-3 aspect-[4/5] w-[38%] overflow-hidden rounded-md border-4 border-black shadow-2xl ring-1 ring-gold/30 lg:bottom-[-2rem] lg:w-[40%]",
+                            impar ? "left-3 lg:left-[-2.5rem]" : "right-3 lg:right-[-2.5rem]"
+                          )}
+                        >
+                          <Image
+                            src={categoria.fotoSecundaria.src}
+                            alt={categoria.fotoSecundaria.alt}
+                            fill
+                            sizes="(min-width: 1024px) 200px, 38vw"
+                            className="object-cover"
+                          />
+                        </div>
                       )}
-                    </li>
-                  ))}
-                </ul>
+                    </div>
+                  </div>
+
+                  <div data-reveal="up" className="lg:col-span-7">
+                    <p className="text-[11px] font-semibold tracking-[0.3em] text-gold uppercase">
+                      Menú
+                    </p>
+                    <h2
+                      aria-label={categoria.nombre}
+                      className="mt-1 font-display text-4xl leading-tight text-white sm:text-5xl"
+                    >
+                      <span aria-hidden>{sinTildes(textoTriumph(categoria.nombre))}</span>
+                    </h2>
+                    <span className="mt-3 block h-[3px] w-12 rounded-full bg-gold" aria-hidden />
+
+                    <ul className="mt-6 divide-y divide-white/10">
+                      {categoria.platos.map((plato) => (
+                        <li key={plato.nombre} className="py-4">
+                          <div className="flex items-baseline justify-between gap-4">
+                            <h3 className="text-base font-semibold text-white">
+                              {plato.nombre}
+                            </h3>
+                            <span className="shrink-0 text-base font-bold text-gold tabular-nums">
+                              {formatoPrecio(plato.precio)}
+                            </span>
+                          </div>
+                          {plato.descripcion && (
+                            <p className="mt-1.5 text-sm leading-relaxed text-white/60">
+                              {plato.descripcion}
+                            </p>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
               </section>
-            ))}
-          </div>
+            );
+          })}
         </div>
       </main>
 

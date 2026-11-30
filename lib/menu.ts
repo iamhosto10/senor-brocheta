@@ -7,6 +7,8 @@
  * estructurados para Google y el sitemap salen de aquí.
  *
  * `descripcion` es opcional: en bebidas y adicionales no hace falta.
+ * Cada categoría lleva su foto (en /public/images/menu/{slug}.jpg, vertical 4:5);
+ * algunas tienen además una foto pequeña `fotoSecundaria` ({slug}-2.jpg).
  */
 
 export type PlatoMenu = {
@@ -15,9 +17,18 @@ export type PlatoMenu = {
   descripcion?: string;
 };
 
+export type FotoMenu = {
+  src: string;
+  alt: string;
+};
+
 export type CategoriaMenu = {
   slug: string;
   nombre: string;
+  /** Foto principal de la sección (vertical 4:5, en /public/images/menu). */
+  foto: FotoMenu;
+  /** Foto pequeña opcional, montada sobre la principal. */
+  fotoSecundaria?: FotoMenu;
   platos: PlatoMenu[];
 };
 
@@ -25,6 +36,7 @@ export const MENU: CategoriaMenu[] = [
   {
     slug: "platos-de-temporada",
     nombre: "Platos de temporada",
+    foto: { src: "/images/menu/platos-de-temporada.jpg", alt: "Hamburguesa con papas fritas y salsas de Señor Brocheta" },
     platos: [
       {
         nombre: "Papas trufadas",
@@ -43,6 +55,7 @@ export const MENU: CategoriaMenu[] = [
   {
     slug: "chuzopanes",
     nombre: "Chuzopanes",
+    foto: { src: "/images/menu/chuzopanes.jpg", alt: "Chuzopan relleno de carne y pollo asados con salsa" },
     platos: [
       {
         nombre: "Chuzopan Ranchi Pollo",
@@ -73,6 +86,7 @@ export const MENU: CategoriaMenu[] = [
   {
     slug: "mazorcas-desgranadas",
     nombre: "Mazorcas desgranadas",
+    foto: { src: "/images/menu/mazorcas-desgranadas.jpg", alt: "Plato de maíz tierno con pollo asado, queso costeño y lechuga" },
     platos: [
       {
         nombre: "Mazorca desgranada Sr. Brocheta",
@@ -91,6 +105,8 @@ export const MENU: CategoriaMenu[] = [
   {
     slug: "hamburguesas",
     nombre: "Hamburguesas",
+    foto: { src: "/images/menu/hamburguesas.jpg", alt: "Hamburguesa doble con queso cheddar y tocineta" },
+    fotoSecundaria: { src: "/images/menu/hamburguesas-2.jpg", alt: "Tres hamburguesas de Señor Brocheta servidas en tablas de madera" },
     platos: [
       {
         nombre: "Burger Chicken Criss",
@@ -145,6 +161,8 @@ export const MENU: CategoriaMenu[] = [
   {
     slug: "perros-calientes",
     nombre: "Perros calientes",
+    foto: { src: "/images/menu/perros-calientes.jpg", alt: "Perro caliente con tocineta y queso gratinado" },
+    fotoSecundaria: { src: "/images/menu/perros-calientes-2.jpg", alt: "Perro caliente con papas a la francesa" },
     platos: [
       {
         nombre: "Perro Sr. Brocheta",
@@ -181,6 +199,7 @@ export const MENU: CategoriaMenu[] = [
   {
     slug: "picadas-sr-brocheta",
     nombre: "Picadas Sr. Brocheta",
+    foto: { src: "/images/menu/picadas-sr-brocheta.jpg", alt: "Plato grande de papas con tocineta, queso y salsas para compartir" },
     platos: [
       {
         nombre: "Picada Sr. Brocheta personal",
@@ -205,6 +224,7 @@ export const MENU: CategoriaMenu[] = [
   {
     slug: "arepas-rellenas",
     nombre: "Arepas rellenas",
+    foto: { src: "/images/menu/arepas-rellenas.jpg", alt: "Arepa rellena sostenida con las manos" },
     platos: [
       {
         nombre: "Arepa rellena Sr. Brocheta",
@@ -235,6 +255,8 @@ export const MENU: CategoriaMenu[] = [
   {
     slug: "brochetas",
     nombre: "Brochetas",
+    foto: { src: "/images/menu/brochetas.jpg", alt: "Brocheta mixta en soporte vertical con arepitas y salsa" },
+    fotoSecundaria: { src: "/images/menu/brochetas-2.jpg", alt: "Brochetas mixtas en soporte vertical" },
     platos: [
       {
         nombre: "Brocheta mixta",
@@ -259,6 +281,7 @@ export const MENU: CategoriaMenu[] = [
   {
     slug: "chuzos-desgranados",
     nombre: "Chuzos desgranados",
+    foto: { src: "/images/menu/chuzos-desgranados.jpg", alt: "Trozos de carne y pollo asados sobre pan, servidos con pinzas" },
     platos: [
       {
         nombre: "Chuzo desgranado tradicional",
@@ -277,6 +300,7 @@ export const MENU: CategoriaMenu[] = [
   {
     slug: "asados",
     nombre: "Asados",
+    foto: { src: "/images/menu/asados.jpg", alt: "Pechuga asada bañada en queso gratinado con tocineta, papas y salsas" },
     platos: [
       {
         nombre: "Pechuga asada",
@@ -313,6 +337,7 @@ export const MENU: CategoriaMenu[] = [
   {
     slug: "menu-infantil",
     nombre: "Menú infantil",
+    foto: { src: "/images/menu/menu-infantil.jpg", alt: "Papas a la francesa recién fritas" },
     platos: [
       {
         nombre: "Nuggets de pollo con papas a la francesa",
@@ -325,6 +350,7 @@ export const MENU: CategoriaMenu[] = [
   {
     slug: "salchipapas",
     nombre: "Salchipapas",
+    foto: { src: "/images/menu/salchipapas.jpg", alt: "Salchipapa con queso, maíz tierno, tocineta y salsa rosada" },
     platos: [
       {
         nombre: "Salchipapa sencilla",
@@ -355,6 +381,7 @@ export const MENU: CategoriaMenu[] = [
   {
     slug: "salchipapas-sr-brocheta",
     nombre: "Salchipapas Sr. Brocheta",
+    foto: { src: "/images/menu/salchipapas-sr-brocheta.jpg", alt: "Salchipapa Sr. Brocheta con queso, maíz y salsas, vista de cerca" },
     platos: [
       {
         nombre: "Sr. Brocheta personal",
@@ -379,6 +406,7 @@ export const MENU: CategoriaMenu[] = [
   {
     slug: "salchipapas-master-pro",
     nombre: "Salchipapas Master Pro",
+    foto: { src: "/images/menu/salchipapas-master-pro.jpg", alt: "Salchipapa Master Pro vista desde arriba" },
     platos: [
       {
         nombre: "Master Pro personal",
@@ -415,6 +443,7 @@ export const MENU: CategoriaMenu[] = [
   {
     slug: "bebidas",
     nombre: "Bebidas",
+    foto: { src: "/images/menu/bebidas.jpg", alt: "Hamburguesa con papas y una Coca-Cola" },
     platos: [
       { nombre: "Agua grande (600 ml)", precio: 4000 },
       { nombre: "Coca-Cola (400 ml)", precio: 4000 },
@@ -432,6 +461,7 @@ export const MENU: CategoriaMenu[] = [
   {
     slug: "salsas-de-la-casa",
     nombre: "Salsas de la casa",
+    foto: { src: "/images/menu/salsas-de-la-casa.jpg", alt: "Salsa rosada cayendo sobre una salchipapa" },
     platos: [
       {
         nombre: "Copa de salsa tártara grande (2 oz)",
@@ -448,6 +478,7 @@ export const MENU: CategoriaMenu[] = [
   {
     slug: "adicionales",
     nombre: "Adicionales",
+    foto: { src: "/images/menu/adicionales.jpg", alt: "Mesa llena de platos de Señor Brocheta vista desde arriba" },
     platos: [
       { nombre: "Porción de papas (100 g)", precio: 4000 },
       {
