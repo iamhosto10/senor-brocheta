@@ -363,7 +363,7 @@ export default function Home() {
               target="_blank"
               className="inline-flex h-11 items-center rounded-full bg-primary px-6 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/85"
             >
-              Pedir por WhatsApp
+              Ver menú
             </Link>
           </div>
         </div>
