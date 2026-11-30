@@ -4,14 +4,14 @@ import { useEffect, useId, useRef } from "react";
 import { gsap, prefiereMenosMovimiento } from "./gsap";
 import { VideoFondo } from "./video-fondo";
 import { textoTriumph } from "@/lib/triumph";
-import { CapaPapas, GotasSalsa, HilosSalsa, LluviaQueso } from "./efectos-comida";
+import { CapaPapas, LluviaQueso } from "./efectos-comida";
 
 /**
  * Interludio: la sección se queda fija con un video de fondo y una frase
  * gigante cruza la pantalla de lado a lado mientras el visitante hace scroll.
  * Los efectos de entrada y salida son de comida (ver efectos-comida.tsx):
  *  - "queso": papas fritas que barren la pantalla y lluvia de queso y maíz.
- *  - "salsa": hilos de salsa que se dibujan en zigzag y gotas que caen.
+ *  - sin efecto: solo el video de fondo y la frase (como el interludio de la salsa).
  */
 export function Interludio({
   id,
@@ -24,7 +24,7 @@ export function Interludio({
   video: string;
   frase: string;
   etiqueta?: string;
-  efecto: "queso" | "salsa";
+  efecto?: "queso";
 }) {
   const raiz = useRef<HTMLElement>(null);
   const uid = useId().replace(/:/g, "");
@@ -56,7 +56,7 @@ export function Interludio({
         0.08
       );
 
-      // Migas de queso / gotas de salsa: caen durante todo el recorrido, cada
+      // Migas de queso: caen durante todo el recorrido, cada
       // una a su velocidad (las más rápidas parecen más cerca: paralaje).
       gsap.utils.toArray<HTMLElement>(".ef-miga").forEach((m) => {
         const vel = Number(m.dataset.vel) || 1;
@@ -82,13 +82,9 @@ export function Interludio({
           });
         barrer(".ef-papa-entrada", 0);
         barrer(".ef-papa-salida", 0.8);
-      } else {
-        // Los hilos de salsa se dibujan al entrar y se terminan de ir al final
-        tl.fromTo(".ef-hilo", { strokeDasharray: "1 1", strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.3, stagger: 0.03, ease: "power1.out" }, 0)
-          .to(".ef-hilo", { strokeDashoffset: -1, duration: 0.22, stagger: 0.02, ease: "power1.in" }, 0.72);
       }
 
-      // Las migas y gotas se desvanecen antes de que la sección se vaya,
+      // Las migas se desvanecen antes de que la sección se vaya,
       // para que ninguna quede cortada en el borde.
       tl.to(".ef-miga", { opacity: 0, duration: 0.1 }, 0.88);
     }, el);
@@ -117,7 +113,7 @@ export function Interludio({
         </p>
       )}
 
-      {efecto === "queso" ? <LluviaQueso /> : <GotasSalsa />}
+      {efecto === "queso" && <LluviaQueso />}
 
       <div className="absolute inset-0 z-[16] flex items-center">
         <p className="int-frase font-display leading-none whitespace-nowrap text-white drop-shadow-[0_10px_40px_rgba(0,0,0,0.5)] text-[30vw] md:text-[19vw]">
@@ -125,16 +121,12 @@ export function Interludio({
         </p>
       </div>
 
-      <div className="ef-comida">
-        {efecto === "queso" ? (
-          <>
-            <CapaPapas clase="ef-papa-entrada" id={`${uid}e`} />
-            <CapaPapas clase="ef-papa-salida" id={`${uid}s`} />
-          </>
-        ) : (
-          <HilosSalsa />
-        )}
-      </div>
+      {efecto === "queso" && (
+        <div className="ef-comida">
+          <CapaPapas clase="ef-papa-entrada" id={`${uid}e`} />
+          <CapaPapas clase="ef-papa-salida" id={`${uid}s`} />
+        </div>
+      )}
     </section>
   );
 }

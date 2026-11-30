@@ -420,7 +420,7 @@ export default function Home() {
       {/* Capítulo 03: Así se arma */}
       <AsiSeArma />
 
-      <Interludio video="salsa" frase="No es solo comida, es un plan" etiqueta="La salsa al final" efecto="salsa" />
+      <Interludio video="salsa" frase="No es solo comida, es un plan" etiqueta="La salsa al final" />
 
       {/* Capítulo 04: Galería */}
       <GaleriaProfundidad fotos={galeria} />
