@@ -35,15 +35,12 @@ import { SectionHeading } from "@/components/section-heading";
 import { RappiLink } from "@/components/rappi-link";
 import { RevealObserver } from "@/components/reveal-observer";
 import { cn } from "cn";
+import { INSTAGRAM_URL, RAPPI_URL, SITE_URL, WHATSAPP_URL } from "@/lib/sitio";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-const WHATSAPP_URL = "https://wa.me/573171361324";
-const INSTAGRAM_URL = "https://www.instagram.com/sr.brocheta/";
-const RAPPI_URL =
-  "https://www.rappi.com.co/valledupar/restaurantes/delivery/21039-senor-brocheta";
 const PHONE_DISPLAY = "+57 317 136 1324";
 const EMAIL = "contacto@srbrocheta.com";
 
@@ -267,7 +264,6 @@ const sedes: Sede[] = [
   },
 ];
 
-const SITE_URL = "https://srbrocheta.com";
 const DIAS_SEMANA = [
   "Monday",
   "Tuesday",
@@ -291,6 +287,7 @@ const restauranteJsonLd = {
   telephone: "+57 317 136 1324",
   servesCuisine: ["Comida rápida", "Salchipapas", "Hamburguesas", "Brochetas"],
   acceptsReservations: `${SITE_URL}/reservas/nueva`,
+  hasMenu: `${SITE_URL}/menu`,
   sameAs: [INSTAGRAM_URL],
   areaServed: { "@type": "City", name: "Valledupar" },
   department: sedes.map((sede) => ({
@@ -359,8 +356,7 @@ export default function Home() {
               Mira todo lo que tenemos
             </span>
             <Link
-              href={WHATSAPP_URL}
-              target="_blank"
+              href="/menu"
               className="inline-flex h-11 items-center rounded-full bg-primary px-6 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/85"
             >
               Ver menú
@@ -673,6 +669,9 @@ export default function Home() {
           </div>
 
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-xs text-foreground/60">
+            <Link href="/menu" className="hover:text-gold">
+              Menú
+            </Link>
             <Link href="/reservas/nueva" className="hover:text-gold">
               Reservas
             </Link>

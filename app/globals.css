@@ -378,3 +378,10 @@ html.sin-preloader .preloader { display: none; }
 .visor-fotos { animation: visor-in 0.3s ease-out both; }
 .visor-foto { animation: visor-foto-in 0.45s var(--ease-out-expo) both; }
 @media (prefers-reduced-motion: reduce) { .visor-fotos, .visor-foto { animation: none; } }
+
+/* ───────── Página /menu ───────── */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(.menu-pagina) { scroll-behavior: smooth; }
+}
+.menu-chips { scrollbar-width: none; }
+.menu-chips::-webkit-scrollbar { display: none; }

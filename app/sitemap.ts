@@ -5,6 +5,7 @@ const SITE = "https://srbrocheta.com";
 export default function sitemap(): MetadataRoute.Sitemap {
   const rutas = [
     { path: "", priority: 1 },
+    { path: "/menu", priority: 0.8 },
     { path: "/reservas", priority: 0.6 },
     { path: "/reservas/nueva", priority: 0.8 },
   ];
