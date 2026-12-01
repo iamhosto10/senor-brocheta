@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import Image from "@/components/imagen-cdn";
 import { cn } from "cn";
 import { textoTriumph } from "@/lib/triumph";
 

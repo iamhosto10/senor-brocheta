@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import Image from "next/image";
+import Image from "@/components/imagen-cdn";
 import { gsap, prefiereMenosMovimiento } from "./gsap";
 
 export type FotoGaleria = { src: string; alt: string; pie: string };

@@ -14,3 +14,30 @@ export const SECCION_INSTAGRAM_QUERY = /* groq */ `
       portada{ ..., "lqip": asset->metadata.lqip }
     }
   }`;
+
+export const PAGINA_INICIO_QUERY = /* groq */ `
+  *[_id == "paginaInicio"][0]{
+    heroEtiqueta, heroLinea1, heroLinea2, heroSubtitulo,
+    favoritosEtiqueta, favoritosTitulo, favoritosTexto,
+    "favoritosPlatos": favoritosPlatos[defined(foto.asset)]{ _key, nombre, alt, foto },
+    historiaEtiqueta, historiaTitulo, historiaTexto,
+    historiaFotoGrande, historiaFotoGrandeAlt, historiaFotoMesa, historiaFotoMesaAlt,
+    quesoFrase, quesoEtiqueta, salsaFrase, salsaEtiqueta,
+    armaEtiqueta, armaTitulo1, armaTitulo2,
+    "armaPasos": armaPasos[]{ _key, titulo, texto },
+    "galeriaFotos": galeriaFotos[defined(foto.asset)]{ _key, alt, pie, foto },
+    espaciosEtiqueta, espaciosTitulo, espaciosTexto, espaciosFraseVideo, espaciosLlamado,
+    "espaciosDestacados": espaciosDestacados[]{ _key, icono, titulo, texto },
+    "espaciosFotos": espaciosFotos[defined(foto.asset)]{ _key, alt, titulo, foto },
+    domiciliosEtiqueta, domiciliosTitulo, domiciliosDescripcion, pieLema
+  }`;
+
+export const SEDES_QUERY = /* groq */ `
+  *[_id == "sedes"][0]{
+    etiqueta, titulo, cierreNegrita, cierreTexto,
+    "sedes": sedes[defined(foto.asset)]{
+      _key, nombre, lugar, calle, direccion, horario, horaAbre, horaCierra,
+      lat, lng, mapsUrl, pedido, alt,
+      foto{ ..., "lqip": asset->metadata.lqip }
+    }
+  }`;

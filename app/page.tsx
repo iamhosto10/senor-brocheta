@@ -20,26 +20,25 @@ import { Preloader } from "@/components/experiencia/preloader";
 import { Hero } from "@/components/experiencia/hero";
 import { Interludio } from "@/components/experiencia/interludio";
 import { AsiSeArma } from "@/components/experiencia/asi-se-arma";
-import {
-  GaleriaProfundidad,
-  type FotoGaleria,
-} from "@/components/experiencia/galeria-profundidad";
+import { GaleriaProfundidad } from "@/components/experiencia/galeria-profundidad";
 import { CapituloIntro } from "@/components/experiencia/capitulo";
 import { FichaNumero } from "@/components/experiencia/ficha-numero";
 import { VideoFondo } from "@/components/experiencia/video-fondo";
-import {
-  FotosAmpliables,
-  type FotoAmpliable,
-} from "@/components/experiencia/fotos-ampliables";
+import { FotosAmpliables } from "@/components/experiencia/fotos-ampliables";
 import { SectionHeading } from "@/components/section-heading";
 import { RappiLink } from "@/components/rappi-link";
 import { RevealObserver } from "@/components/reveal-observer";
 import { cn } from "cn";
 import SanityImage from "@/components/sanity-image";
+import { urlFor } from "@/lib/sanityImage";
+import { textoTriumph } from "@/lib/triumph";
 import {
   getAjustesSitio,
+  getPaginaInicio,
   getSeccionInstagram,
+  getSedes,
   type AjustesSitio,
+  type Sede,
 } from "@/lib/contenido";
 import { SITE_URL } from "@/lib/sitio";
 
@@ -47,185 +46,13 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
 
-const favoritos = [
-  {
-    nombre: "Salchipapa Master Pro",
-    src: "/images/sitio/platos/salchipapa-master-pro.jpg",
-    alt: "Salchipapa Master Pro de Señor Brocheta en Valledupar",
-  },
-  {
-    nombre: "Hamburguesa Valpa",
-    src: "/images/sitio/platos/hamburguesa-valpa.jpg",
-    alt: "Hamburguesa Valpa con papas fritas de Señor Brocheta",
-  },
-  {
-    nombre: "Arepa tipo picada",
-    src: "/images/sitio/platos/arepa-tipo-picada.jpg",
-    alt: "Arepa tipo picada de Señor Brocheta",
-  },
-  {
-    nombre: "Brocheta mixta",
-    src: "/images/sitio/platos/brocheta-mixta.jpg",
-    alt: "Brocheta mixta con chorizo y carnes de Señor Brocheta",
-  },
-  {
-    nombre: "Arepa Señor Brocheta",
-    src: "/images/sitio/platos/arepa-senor-brocheta.jpg",
-    alt: "Arepa rellena Señor Brocheta",
-  },
-];
-
-const destacadosEspacios = [
-  {
-    icon: PartyPopper,
-    titulo: "Celebraciones y eventos",
-    texto:
-      "Espacios para cumpleaños, reuniones familiares, celebraciones y eventos de diferentes tamaños.",
-  },
-  {
-    icon: Gift,
-    titulo: "Reservas personalizadas",
-    texto:
-      "Reserva con decoración o sin decoración, según la ocasión y tus preferencias.",
-  },
-  {
-    icon: Snowflake,
-    titulo: "Comodidad para todos",
-    texto:
-      "Zonas climatizadas y espacios con ventilación para disfrutar de una experiencia agradable.",
-  },
-  {
-    icon: ShieldCheck,
-    titulo: "Un entorno tranquilo",
-    texto:
-      "Vigilancia privada y ambientes pensados para disfrutar con tranquilidad.",
-  },
-  {
-    icon: Baby,
-    titulo: "Pensado para la familia",
-    texto:
-      "Disponibilidad de sillas para bebés y espacios para compartir entre generaciones.",
-  },
-];
-
-const fotosEspacios: FotoAmpliable[] = [
-  {
-    src: "/images/sitio/espacios/zona-1-y-2.jpg",
-    alt: "Zonas 1 y 2 de la sede Dangond de Señor Brocheta",
-    titulo: "Zonas 1 y 2",
-  },
-  {
-    src: "/images/sitio/espacios/zona-3.jpg",
-    alt: "Zona 3 de la sede Dangond de Señor Brocheta",
-    titulo: "Zona 3",
-  },
-  {
-    src: "/images/sitio/espacios/zona-4.jpg",
-    alt: "Zona 4 climatizada de Señor Brocheta",
-    titulo: "Zona 4 · Climatizada",
-  },
-  {
-    src: "/images/sitio/hero-zona-5.jpg",
-    alt: "Zona 5 climatizada con mural de Señor Brocheta",
-    titulo: "Zona 5 · Climatizada",
-  },
-];
-
-const galeria: FotoGaleria[] = [
-  {
-    src: "/images/sitio/nuevas/hamburguesa-doble.jpg",
-    alt: "Hamburguesa doble con tocineta y queso de Señor Brocheta",
-    pie: "Doble carne, doble antojo",
-  },
-  {
-    src: "/images/sitio/nuevas/salchipapa-cerca.jpg",
-    alt: "Salchipapa con queso, maíz y salsas vista de cerca",
-    pie: "Cada capa cuenta",
-  },
-  {
-    src: "/images/sitio/nuevas/perro-tocineta.jpg",
-    alt: "Perro caliente con tocineta y queso gratinado",
-    pie: "Tocineta encima, siempre",
-  },
-  {
-    src: "/images/sitio/nuevas/tres-hamburguesas.jpg",
-    alt: "Tres hamburguesas de Señor Brocheta servidas en tablas",
-    pie: "Una para cada quien",
-  },
-  {
-    src: "/images/sitio/nuevas/hamburguesa-coca.jpg",
-    alt: "Hamburguesa con papas fritas y gaseosa",
-    pie: "El combo de siempre",
-  },
-  {
-    src: "/images/sitio/nuevas/perro-papas.jpg",
-    alt: "Perro caliente con papas en la mesa",
-    pie: "Para compartir (o no)",
-  },
-  {
-    src: "/images/sitio/galeria/amigas.jpg",
-    alt: "Amigas disfrutando hamburguesas en Señor Brocheta",
-    pie: "Los planes se hacen aquí",
-  },
-  {
-    src: "/images/sitio/nuevas/hamburguesa-queso.jpg",
-    alt: "Hamburguesa con queso fundido recién servida",
-    pie: "Recién salida de la plancha",
-  },
-];
-
-type Sede = {
-  nombre: string;
-  calle: string;
-  horas?: { abre: string; cierra: string };
-  geo: { lat: number; lng: number };
-  lugar?: string;
-  direccion: string;
-  horario: string;
-  foto: string;
-  fotoAlt: string;
-  mapsUrl: string;
-  pedido: { texto: string; via: "whatsapp" | "rappi" };
-};
-
-const sedes: Sede[] = [
-  {
-    nombre: "Sede Dangond",
-    geo: { lat: 10.4662693, lng: -73.2624291 },
-    calle: "Calle 16 #19E-85",
-    horas: { abre: "17:00", cierra: "23:00" },
-    direccion: "Calle 16 #19E-85, Valledupar",
-    horario: "5:00 p. m. a 11:00 p. m.",
-    foto: "/images/sitio/sedes/dangond.jpg",
-    fotoAlt: "Fachada de la sede Dangond de Señor Brocheta en Valledupar",
-    mapsUrl: "https://www.google.com/maps?cid=17035747657175834992",
-    pedido: { texto: "Pedir por WhatsApp", via: "whatsapp" },
-  },
-  {
-    nombre: "Sede Mayales Plaza",
-    geo: { lat: 10.4567717, lng: -73.240782 },
-    calle: "Centro Comercial Mayales, Etapa 1, Local 34",
-    lugar: "Centro Comercial Mayales · Etapa 1 · Local 34",
-    direccion: "Centro Comercial Mayales, Etapa 1, Local 34, Valledupar",
-    horario: "12:00 m. a 8:30 p. m.",
-    foto: "/images/sitio/sedes/mayales.jpg",
-    fotoAlt: "Punto de Señor Brocheta en el Centro Comercial Mayales Plaza",
-    mapsUrl: "https://www.google.com/maps?cid=11403637636966703771",
-    pedido: { texto: "Pedir por Rappi", via: "rappi" },
-  },
-  {
-    nombre: "Sede Guatapurí Plaza",
-    geo: { lat: 10.473115, lng: -73.279848 },
-    calle: "Centro Comercial Guatapurí, Local 2035",
-    lugar: "Centro Comercial Guatapurí · Local 2035",
-    direccion: "Centro Comercial Guatapurí, Local 2035, Valledupar",
-    horario: "12:00 m. a 8:30 p. m.",
-    foto: "/images/sitio/sedes/guatapuri.jpg",
-    fotoAlt: "Punto de Señor Brocheta en el Centro Comercial Guatapurí Plaza",
-    mapsUrl: "https://www.google.com/maps?cid=825247840065479572",
-    pedido: { texto: "Pedir por Rappi", via: "rappi" },
-  },
-];
+const ICONOS = {
+  fiesta: PartyPopper,
+  regalo: Gift,
+  nieve: Snowflake,
+  escudo: ShieldCheck,
+  bebe: Baby,
+} as const;
 
 const DIAS_SEMANA = [
   "Monday",
@@ -237,7 +64,11 @@ const DIAS_SEMANA = [
   "Sunday",
 ];
 
-function crearJsonLd(ajustes: AjustesSitio) {
+function crearJsonLd(
+  ajustes: AjustesSitio,
+  sedes: Sede[],
+  imagenSede: (sede: Sede) => string,
+) {
   return {
   "@context": "https://schema.org",
   "@type": "Restaurant",
@@ -258,12 +89,12 @@ function crearJsonLd(ajustes: AjustesSitio) {
     "@type": "Restaurant",
     name: `Señor Brocheta - ${sede.nombre}`,
     url: SITE_URL,
-    image: `${SITE_URL}${sede.foto}`,
+    image: imagenSede(sede),
     hasMap: sede.mapsUrl,
     geo: {
       "@type": "GeoCoordinates",
-      latitude: sede.geo.lat,
-      longitude: sede.geo.lng,
+      latitude: sede.lat,
+      longitude: sede.lng,
     },
     address: {
       "@type": "PostalAddress",
@@ -272,12 +103,12 @@ function crearJsonLd(ajustes: AjustesSitio) {
       addressRegion: "Cesar",
       addressCountry: "CO",
     },
-    ...(sede.horas && {
+    ...(sede.horaAbre && sede.horaCierra && {
       openingHoursSpecification: {
         "@type": "OpeningHoursSpecification",
         dayOfWeek: DIAS_SEMANA,
-        opens: sede.horas.abre,
-        closes: sede.horas.cierra,
+        opens: sede.horaAbre,
+        closes: sede.horaCierra,
       },
     }),
   })),
@@ -290,11 +121,16 @@ const botonRojo = cn(heroButton, "bg-primary text-primary-foreground hover:bg-pr
 const botonBorde = cn(heroButton, "border-2 border-gold text-foreground hover:bg-gold/10");
 
 export default async function Home() {
-  const [ajustes, instagram] = await Promise.all([
+  const [ajustes, instagram, inicio, seccionSedes] = await Promise.all([
     getAjustesSitio(),
     getSeccionInstagram(),
+    getPaginaInicio(),
+    getSedes(),
   ]);
-  const restauranteJsonLd = crearJsonLd(ajustes);
+  const sedes = seccionSedes.sedes;
+  const restauranteJsonLd = crearJsonLd(ajustes, sedes, (sede) =>
+    urlFor(sede.foto).width(1200).auto("format").url(),
+  );
 
   return (
     <div className="experiencia flex flex-col">
@@ -310,18 +146,30 @@ export default async function Home() {
       <RevealObserver />
       <FloatingContact whatsappUrl={ajustes.whatsappUrl} instagramUrl={ajustes.instagramUrl} />
 
-      <Hero whatsappUrl={ajustes.whatsappUrl} />
+      <Hero
+        whatsappUrl={ajustes.whatsappUrl}
+        etiqueta={inicio.heroEtiqueta}
+        linea1={inicio.heroLinea1}
+        linea2={inicio.heroLinea2}
+        subtitulo={inicio.heroSubtitulo}
+      />
 
       {/* Capítulo 01: Favoritos */}
       <section id="favoritos" className="fondo-reticula scroll-mt-16">
         <div className="mx-auto w-full max-w-6xl px-5 py-24 sm:py-32">
           <CapituloIntro
             numero="01"
-            etiqueta="Para antojarte"
-            titulo="Los favoritos de la casa."
-            texto="Los que siempre provocan. Los que se recomiendan. Los que tienes que probar."
+            etiqueta={inicio.favoritosEtiqueta}
+            titulo={inicio.favoritosTitulo}
+            texto={inicio.favoritosTexto}
           />
-          <FavoritosCarousel platos={favoritos} />
+          <FavoritosCarousel
+            platos={inicio.favoritosPlatos.map((p) => ({
+              nombre: p.nombre,
+              src: urlFor(p.foto).url(),
+              alt: p.alt,
+            }))}
+          />
           <div data-reveal="up" className="mt-8 flex flex-col items-center gap-3 text-center">
             <span className="text-base font-bold text-foreground">
               Mira todo lo que tenemos
@@ -336,16 +184,16 @@ export default async function Home() {
         </div>
       </section>
 
-      <Interludio video="queso" frase="El que prueba, vuelve" etiqueta="Sin miedo al queso" efecto="queso" />
+      <Interludio video="queso" frase={inicio.quesoFrase} etiqueta={inicio.quesoEtiqueta} efecto="queso" />
 
       {/* Capítulo 02: Historia */}
       <section id="historia" className="fondo-reticula scroll-mt-16">
         <div className="mx-auto w-full max-w-6xl px-5 py-24 sm:py-32">
           <CapituloIntro
             numero="02"
-            etiqueta="Desde Valledupar"
-            titulo="Nacimos de una receta de familia y un chuzo que no tardó en hacerse conocido en la ciudad."
-            texto="Hoy somos tres sedes, un equipo que crece a diario y un mismo compromiso: comida urbana premium, servida rápido y sin perder el sabor de casa."
+            etiqueta={inicio.historiaEtiqueta}
+            titulo={inicio.historiaTitulo}
+            texto={inicio.historiaTexto}
           />
 
           <div className="mt-14 grid gap-4 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:gap-6">
@@ -353,9 +201,9 @@ export default async function Home() {
               data-reveal="image"
               className="relative aspect-[4/5] overflow-hidden rounded-md ring-1 ring-gold/20"
             >
-              <Image
-                src="/images/sitio/nuevas/chica-logo.jpg"
-                alt="Clienta disfrutando un perro caliente frente al aviso dorado de Señor Brocheta"
+              <SanityImage
+                image={inicio.historiaFotoGrande}
+                alt={inicio.historiaFotoGrandeAlt}
                 fill
                 sizes="(min-width: 768px) 560px, 100vw"
                 className="object-cover"
@@ -367,9 +215,9 @@ export default async function Home() {
                 style={{ "--d": "150ms" } as React.CSSProperties}
                 className="relative aspect-square overflow-hidden rounded-md ring-1 ring-gold/20"
               >
-                <Image
-                  src="/images/sitio/nuevas/mesa-arriba.jpg"
-                  alt="Mesa llena de platos de Señor Brocheta vista desde arriba"
+                <SanityImage
+                  image={inicio.historiaFotoMesa}
+                  alt={inicio.historiaFotoMesaAlt}
                   fill
                   sizes="(min-width: 768px) 480px, 100vw"
                   className="object-cover"
@@ -385,21 +233,32 @@ export default async function Home() {
       </section>
 
       {/* Capítulo 03: Así se arma */}
-      <AsiSeArma />
+      <AsiSeArma
+        etiqueta={inicio.armaEtiqueta}
+        titulo1={inicio.armaTitulo1}
+        titulo2={inicio.armaTitulo2}
+        pasos={inicio.armaPasos}
+      />
 
-      <Interludio video="salsa" frase="No es solo comida, es un plan" etiqueta="La salsa al final" />
+      <Interludio video="salsa" frase={inicio.salsaFrase} etiqueta={inicio.salsaEtiqueta} />
 
       {/* Capítulo 04: Galería */}
-      <GaleriaProfundidad fotos={galeria} />
+      <GaleriaProfundidad
+        fotos={inicio.galeriaFotos.map((f) => ({
+          src: urlFor(f.foto).url(),
+          alt: f.alt,
+          pie: f.pie,
+        }))}
+      />
 
       {/* Espacios */}
       <section id="espacios" className="fondo-reticula scroll-mt-16">
         <div className="mx-auto w-full max-w-6xl px-5 py-20">
           <CapituloIntro
             numero="05"
-            etiqueta="Sede Dangond"
-            titulo="Un lugar para compartir y celebrar."
-            texto="En Señor Brocheta encuentras el espacio ideal para compartir con familia y amigos, celebrar cumpleaños, reuniones y ocasiones especiales. Nuestra sede Dangond cuenta con ambientes cómodos, zonas climatizadas y ventiladas, opciones de reserva con o sin decoración, sillas para bebés y vigilancia privada."
+            etiqueta={inicio.espaciosEtiqueta}
+            titulo={inicio.espaciosTitulo}
+            texto={inicio.espaciosTexto}
           />
 
           {/* Es un plan: video de gente disfrutando */}
@@ -410,14 +269,16 @@ export default async function Home() {
             <VideoFondo nombre="gente" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent" aria-hidden />
             <p className="absolute bottom-6 left-6 font-display text-5xl leading-none text-white sm:bottom-8 sm:left-8 sm:text-7xl">
-              es un plan
+              {textoTriumph(inicio.espaciosFraseVideo)}
             </p>
           </div>
 
           <div className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {destacadosEspacios.map(({ icon: Icon, titulo, texto }, i) => (
+            {inicio.espaciosDestacados.map(({ _key, icono, titulo, texto }, i) => {
+              const Icon = ICONOS[icono as keyof typeof ICONOS] ?? PartyPopper;
+              return (
               <div
-                key={titulo}
+                key={_key}
                 data-reveal="up"
                 style={{ "--d": `${i * 90}ms` } as React.CSSProperties}
                 className="flex flex-col items-center rounded-md border border-gold/20 p-5 text-center"
@@ -428,14 +289,21 @@ export default async function Home() {
                 </h3>
                 <p className="mt-2 text-sm text-foreground/70">{texto}</p>
               </div>
-            ))}
+              );
+            })}
           </div>
 
-          <FotosAmpliables fotos={fotosEspacios} />
+          <FotosAmpliables
+            fotos={inicio.espaciosFotos.map((f) => ({
+              src: urlFor(f.foto).url(),
+              alt: f.alt,
+              titulo: f.titulo,
+            }))}
+          />
 
           <div data-reveal="up" className="mt-10 flex flex-col items-center gap-4 text-center">
             <p className="text-lg font-bold text-foreground">
-              Tu próxima celebración comienza aquí. Reserva tu espacio.
+              {inicio.espaciosLlamado}
             </p>
             <Link href="/reservas/nueva" className={botonRojo}>
               Reservar mesa
@@ -449,22 +317,24 @@ export default async function Home() {
         <div className="mx-auto w-full max-w-6xl px-5 py-20">
           <CapituloIntro
             numero="06"
-            etiqueta="Visítanos"
-            titulo="Tres sedes en Valledupar, y tus favoritos también a domicilio."
+            etiqueta={seccionSedes.etiqueta}
+            titulo={seccionSedes.titulo}
           />
 
           <div className="mt-12 grid gap-6 md:grid-cols-3">
             {sedes.map((sede, i) => (
               <article
-                key={sede.nombre}
+                key={sede._key}
                 data-reveal="up"
                 style={{ "--d": `${i * 140}ms` } as React.CSSProperties}
                 className="flex h-full flex-col overflow-hidden rounded-md border border-gold/20"
               >
                 <div className="relative aspect-[4/5] w-full">
-                  <Image
-                    src={sede.foto}
-                    alt={sede.fotoAlt}
+                  <SanityImage
+                    image={sede.foto}
+                    alt={sede.alt}
+                    placeholder={sede.foto.lqip ? "blur" : "empty"}
+                    blurDataURL={sede.foto.lqip}
                     fill
                     sizes="(min-width: 768px) 380px, 100vw"
                     className="object-cover"
@@ -488,9 +358,9 @@ export default async function Home() {
                     {sede.horario}
                   </p>
                   <div className="mt-5 flex flex-1 flex-col justify-end gap-3">
-                    {sede.pedido.via === "rappi" ? (
+                    {sede.pedido === "rappi" ? (
                       <RappiLink href={ajustes.rappiUrl} className={cn(botonRojo, "h-11 px-5")}>
-                        {sede.pedido.texto}
+                        Pedir por Rappi
                       </RappiLink>
                     ) : (
                       <Link
@@ -498,7 +368,7 @@ export default async function Home() {
                         target="_blank"
                         className={cn(botonRojo, "h-11 px-5")}
                       >
-                        {sede.pedido.texto}
+                        Pedir por WhatsApp
                       </Link>
                     )}
                     <Link
@@ -517,10 +387,9 @@ export default async function Home() {
 
           <p data-reveal="up" className="mt-10 text-center text-lg text-foreground/85">
             <span className="font-bold text-foreground">
-              Estamos cada vez más cerca de ti.
+              {seccionSedes.cierreNegrita}
             </span>{" "}
-            Visítanos en Mayales Plaza o Guatapurí y disfruta de tus favoritos de
-            Señor Brocheta.
+            {seccionSedes.cierreTexto}
           </p>
         </div>
       </section>
@@ -532,9 +401,9 @@ export default async function Home() {
       >
         <div className="mx-auto flex w-full max-w-4xl flex-col items-center px-5 py-16 text-center">
           <SectionHeading
-            eyebrow="Domicilios"
-            title="Pide sin salir de casa"
-            description="Los buenos momentos también llegan a tu puerta. Disfruta de tus favoritos sin salir de casa."
+            eyebrow={inicio.domiciliosEtiqueta}
+            title={inicio.domiciliosTitulo}
+            description={inicio.domiciliosDescripcion}
           />
           <div data-reveal="up" className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <RappiLink href={ajustes.rappiUrl} className={botonRojo}>
@@ -608,7 +477,7 @@ export default async function Home() {
             className="h-16 w-auto"
           />
           <p className="text-xs tracking-[0.2em] text-foreground/60 uppercase">
-            Comida Urbana Premium · Hamburguesas, Salchipapas y Combos
+            {inicio.pieLema}
           </p>
 
           <div className="flex items-center gap-4">
@@ -634,7 +503,7 @@ export default async function Home() {
 
           <div className="flex flex-col items-center gap-1.5 text-xs text-foreground/60">
             {sedes.map((sede) => (
-              <p key={sede.nombre}>
+              <p key={sede._key}>
                 <span className="font-semibold text-foreground/80">
                   {sede.nombre}
                 </span>{" "}

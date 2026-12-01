@@ -17,6 +17,8 @@ export default defineConfig({
         S.list()
           .title('Contenido del sitio')
           .items([
+            unico(S, 'paginaInicio', 'Página de inicio'),
+            unico(S, 'sedes', 'Sedes'),
             unico(S, 'seccionInstagram', 'Sección de Instagram'),
             unico(S, 'siteSettings', 'Datos de contacto y enlaces'),
           ]),
