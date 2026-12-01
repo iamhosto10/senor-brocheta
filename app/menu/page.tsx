@@ -11,7 +11,8 @@ import { CategoriasNav } from "@/components/menu/categorias-nav";
 import { RappiLink } from "@/components/rappi-link";
 import { RevealObserver } from "@/components/reveal-observer";
 import { MENU, formatoPrecio, sinTildes } from "@/lib/menu";
-import { INSTAGRAM_URL, RAPPI_URL, SITE_URL, WHATSAPP_URL } from "@/lib/sitio";
+import { getAjustesSitio } from "@/lib/contenido";
+import { SITE_URL } from "@/lib/sitio";
 import { textoTriumph } from "@/lib/triumph";
 
 const TITULO = "Menú y precios | Señor Brocheta Valledupar";
@@ -89,7 +90,8 @@ const botonBorde = cn(boton, "border-2 border-gold text-foreground hover:bg-gold
 
 const json = (datos: object) => JSON.stringify(datos).replace(/</g, "\\u003c");
 
-export default function MenuPage() {
+export default async function MenuPage() {
+  const ajustes = await getAjustesSitio();
   return (
     <div className="menu-pagina flex flex-col bg-black">
       <script
@@ -101,7 +103,7 @@ export default function MenuPage() {
         dangerouslySetInnerHTML={{ __html: json(migasJsonLd) }}
       />
       <RevealObserver />
-      <FloatingContact whatsappUrl={WHATSAPP_URL} instagramUrl={INSTAGRAM_URL} />
+      <FloatingContact whatsappUrl={ajustes.whatsappUrl} instagramUrl={ajustes.instagramUrl} />
 
       {/* Banner con el título y las migas de pan */}
       <section className="relative isolate flex h-[44svh] min-h-[300px] items-center justify-center overflow-hidden">
@@ -294,10 +296,10 @@ export default function MenuPage() {
             Dangond.
           </p>
           <div data-reveal="up" className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <RappiLink href={RAPPI_URL} className={botonRojo}>
+            <RappiLink href={ajustes.rappiUrl} className={botonRojo}>
               Pedir por Rappi
             </RappiLink>
-            <Link href={WHATSAPP_URL} target="_blank" className={botonBorde}>
+            <Link href={ajustes.whatsappUrl} target="_blank" className={botonBorde}>
               <WhatsAppIcon className="mr-2 size-4" />
               Pedir por WhatsApp
             </Link>
@@ -330,7 +332,7 @@ export default function MenuPage() {
             <Link href="/reservas/nueva" className="hover:text-gold">
               Reservas
             </Link>
-            <Link href={INSTAGRAM_URL} target="_blank" className="inline-flex items-center gap-1.5 hover:text-gold">
+            <Link href={ajustes.instagramUrl} target="_blank" className="inline-flex items-center gap-1.5 hover:text-gold">
               <InstagramIcon className="size-3.5" />
               @sr.brocheta
             </Link>

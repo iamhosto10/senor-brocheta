@@ -35,14 +35,17 @@ import { SectionHeading } from "@/components/section-heading";
 import { RappiLink } from "@/components/rappi-link";
 import { RevealObserver } from "@/components/reveal-observer";
 import { cn } from "cn";
-import { INSTAGRAM_URL, RAPPI_URL, SITE_URL, WHATSAPP_URL } from "@/lib/sitio";
+import SanityImage from "@/components/sanity-image";
+import {
+  getAjustesSitio,
+  getSeccionInstagram,
+  type AjustesSitio,
+} from "@/lib/contenido";
+import { SITE_URL } from "@/lib/sitio";
 
 export const metadata: Metadata = {
   alternates: { canonical: "/" },
 };
-
-const PHONE_DISPLAY = "+57 317 136 1324";
-const EMAIL = "contacto@srbrocheta.com";
 
 const favoritos = [
   {
@@ -171,42 +174,6 @@ const galeria: FotoGaleria[] = [
   },
 ];
 
-// Publicaciones fijas y elegidas a mano (quiénes somos, dónde estamos y comida
-// que provoca). No se cargan del perfil: para cambiarlas se reemplaza la portada
-// en public/images/sitio/instagram/ y su enlace aquí.
-const reels = [
-  {
-    titulo: "Master Pro",
-    src: "/images/sitio/instagram/reel-1.jpg",
-    href: "https://www.instagram.com/reel/DRTAPe4kTQS/",
-  },
-  {
-    titulo: "Hey, ¿dónde estás?",
-    src: "/images/sitio/instagram/reel-2.jpg",
-    href: "https://www.instagram.com/reel/DcmoYZbxdjo/",
-  },
-  {
-    titulo: "Arepa tipo picada",
-    src: "/images/sitio/instagram/reel-3.jpg",
-    href: "https://www.instagram.com/reel/DNHKq7kIXNM/",
-  },
-  {
-    titulo: "Equipo Señor Brocheta: nunca abandones ese sueño que en tu alma está",
-    src: "/images/sitio/instagram/reel-4.jpg",
-    href: "https://www.instagram.com/reel/DYVmrX8Ref-/",
-  },
-  {
-    titulo: "Experiencia gastronómica",
-    src: "/images/sitio/instagram/reel-5.jpg",
-    href: "https://www.instagram.com/reel/DL8fopvRtjk/",
-  },
-  {
-    titulo: "Compartir y disfrutar en Señor Brocheta",
-    src: "/images/sitio/instagram/reel-6.jpg",
-    href: "https://www.instagram.com/reel/DXM4kZAkYps/",
-  },
-];
-
 type Sede = {
   nombre: string;
   calle: string;
@@ -218,7 +185,7 @@ type Sede = {
   foto: string;
   fotoAlt: string;
   mapsUrl: string;
-  pedido: { texto: string; href: string; externo: boolean };
+  pedido: { texto: string; via: "whatsapp" | "rappi" };
 };
 
 const sedes: Sede[] = [
@@ -232,11 +199,7 @@ const sedes: Sede[] = [
     foto: "/images/sitio/sedes/dangond.jpg",
     fotoAlt: "Fachada de la sede Dangond de Señor Brocheta en Valledupar",
     mapsUrl: "https://www.google.com/maps?cid=17035747657175834992",
-    pedido: {
-      texto: "Pedir por WhatsApp",
-      href: WHATSAPP_URL,
-      externo: true,
-    },
+    pedido: { texto: "Pedir por WhatsApp", via: "whatsapp" },
   },
   {
     nombre: "Sede Mayales Plaza",
@@ -248,7 +211,7 @@ const sedes: Sede[] = [
     foto: "/images/sitio/sedes/mayales.jpg",
     fotoAlt: "Punto de Señor Brocheta en el Centro Comercial Mayales Plaza",
     mapsUrl: "https://www.google.com/maps?cid=11403637636966703771",
-    pedido: { texto: "Pedir por Rappi", href: RAPPI_URL, externo: true },
+    pedido: { texto: "Pedir por Rappi", via: "rappi" },
   },
   {
     nombre: "Sede Guatapurí Plaza",
@@ -260,7 +223,7 @@ const sedes: Sede[] = [
     foto: "/images/sitio/sedes/guatapuri.jpg",
     fotoAlt: "Punto de Señor Brocheta en el Centro Comercial Guatapurí Plaza",
     mapsUrl: "https://www.google.com/maps?cid=825247840065479572",
-    pedido: { texto: "Pedir por Rappi", href: RAPPI_URL, externo: true },
+    pedido: { texto: "Pedir por Rappi", via: "rappi" },
   },
 ];
 
@@ -274,7 +237,8 @@ const DIAS_SEMANA = [
   "Sunday",
 ];
 
-const restauranteJsonLd = {
+function crearJsonLd(ajustes: AjustesSitio) {
+  return {
   "@context": "https://schema.org",
   "@type": "Restaurant",
   "@id": `${SITE_URL}/#restaurante`,
@@ -284,11 +248,11 @@ const restauranteJsonLd = {
   url: SITE_URL,
   image: [`${SITE_URL}/images/og-image.jpg`, `${SITE_URL}/images/sitio/hero-zona-5.jpg`],
   logo: `${SITE_URL}/images/reservas/brand-logo.png`,
-  telephone: "+57 317 136 1324",
+  telephone: ajustes.telefono,
   servesCuisine: ["Comida rápida", "Salchipapas", "Hamburguesas", "Brochetas"],
   acceptsReservations: `${SITE_URL}/reservas/nueva`,
   hasMenu: `${SITE_URL}/menu`,
-  sameAs: [INSTAGRAM_URL],
+  sameAs: [ajustes.instagramUrl],
   areaServed: { "@type": "City", name: "Valledupar" },
   department: sedes.map((sede) => ({
     "@type": "Restaurant",
@@ -318,13 +282,20 @@ const restauranteJsonLd = {
     }),
   })),
 };
+}
 
 const heroButton =
   "inline-flex h-12 items-center justify-center rounded-full px-8 text-sm font-bold tracking-wide transition-colors";
 const botonRojo = cn(heroButton, "bg-primary text-primary-foreground hover:bg-primary/85");
 const botonBorde = cn(heroButton, "border-2 border-gold text-foreground hover:bg-gold/10");
 
-export default function Home() {
+export default async function Home() {
+  const [ajustes, instagram] = await Promise.all([
+    getAjustesSitio(),
+    getSeccionInstagram(),
+  ]);
+  const restauranteJsonLd = crearJsonLd(ajustes);
+
   return (
     <div className="experiencia flex flex-col">
       <script
@@ -337,9 +308,9 @@ export default function Home() {
       <SmoothScroll />
       <SiteHeader />
       <RevealObserver />
-      <FloatingContact whatsappUrl={WHATSAPP_URL} instagramUrl={INSTAGRAM_URL} />
+      <FloatingContact whatsappUrl={ajustes.whatsappUrl} instagramUrl={ajustes.instagramUrl} />
 
-      <Hero whatsappUrl={WHATSAPP_URL} />
+      <Hero whatsappUrl={ajustes.whatsappUrl} />
 
       {/* Capítulo 01: Favoritos */}
       <section id="favoritos" className="fondo-reticula scroll-mt-16">
@@ -517,14 +488,14 @@ export default function Home() {
                     {sede.horario}
                   </p>
                   <div className="mt-5 flex flex-1 flex-col justify-end gap-3">
-                    {sede.pedido.href === RAPPI_URL ? (
-                      <RappiLink href={RAPPI_URL} className={cn(botonRojo, "h-11 px-5")}>
+                    {sede.pedido.via === "rappi" ? (
+                      <RappiLink href={ajustes.rappiUrl} className={cn(botonRojo, "h-11 px-5")}>
                         {sede.pedido.texto}
                       </RappiLink>
                     ) : (
                       <Link
-                        href={sede.pedido.href}
-                        target={sede.pedido.externo ? "_blank" : undefined}
+                        href={ajustes.whatsappUrl}
+                        target="_blank"
                         className={cn(botonRojo, "h-11 px-5")}
                       >
                         {sede.pedido.texto}
@@ -566,10 +537,10 @@ export default function Home() {
             description="Los buenos momentos también llegan a tu puerta. Disfruta de tus favoritos sin salir de casa."
           />
           <div data-reveal="up" className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <RappiLink href={RAPPI_URL} className={botonRojo}>
+            <RappiLink href={ajustes.rappiUrl} className={botonRojo}>
               Pedir por Rappi
             </RappiLink>
-            <Link href={WHATSAPP_URL} target="_blank" className={botonBorde}>
+            <Link href={ajustes.whatsappUrl} target="_blank" className={botonBorde}>
               <WhatsAppIcon className="mr-2 size-4" />
               Pedir por WhatsApp
             </Link>
@@ -577,50 +548,54 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Instagram */}
-      <section
-        id="instagram"
-        className="scroll-mt-16 border-y border-gold/15 bg-secondary/40"
-      >
-        <div className="mx-auto w-full max-w-5xl px-5 py-20">
-          <SectionHeading
-            eyebrow="@sr.brocheta"
-            title="Síguenos en Instagram"
-            description="Toca cualquier video para verlo en nuestro perfil."
-          />
-          <div className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-3">
-            {reels.map((reel, i) => (
-              <Link
-                key={reel.href}
-                data-reveal="image"
-                style={{ "--d": `${(i % 3) * 120}ms` } as React.CSSProperties}
-                href={reel.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`Ver en Instagram: ${reel.titulo}`}
-                className="group relative aspect-[4/5] overflow-hidden rounded-md ring-1 ring-gold/20"
-              >
-                <Image
-                  src={reel.src}
-                  alt={`Portada del video de Instagram: ${reel.titulo}`}
-                  fill
-                  sizes="(min-width: 1024px) 320px, (min-width: 640px) 30vw, 46vw"
-                  className="object-cover transition-transform duration-300 group-hover:scale-105"
-                />
-                <div className="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition-all duration-300 group-hover:bg-black/50 group-hover:opacity-100">
-                  <InstagramIcon className="size-8 text-white" />
-                </div>
+      {/* Instagram: publicaciones elegidas a mano en Sanity (Sección de Instagram) */}
+      {instagram.posts.length > 0 && (
+        <section
+          id="instagram"
+          className="scroll-mt-16 border-y border-gold/15 bg-secondary/40"
+        >
+          <div className="mx-auto w-full max-w-5xl px-5 py-20">
+            <SectionHeading
+              eyebrow={instagram.etiqueta}
+              title={instagram.titulo!}
+              description={instagram.descripcion}
+            />
+            <div className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-3">
+              {instagram.posts.map((post, i) => (
+                <Link
+                  key={post._key}
+                  data-reveal="image"
+                  style={{ "--d": `${(i % 3) * 120}ms` } as React.CSSProperties}
+                  href={post.enlace}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`Ver en Instagram: ${post.titulo}`}
+                  className="group relative aspect-[4/5] overflow-hidden rounded-md ring-1 ring-gold/20"
+                >
+                  <SanityImage
+                    image={post.portada}
+                    alt={`Portada del video de Instagram: ${post.titulo}`}
+                    fill
+                    sizes="(min-width: 1024px) 320px, (min-width: 640px) 30vw, 46vw"
+                    placeholder={post.portada.lqip ? "blur" : "empty"}
+                    blurDataURL={post.portada.lqip}
+                    className="object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                  <div className="absolute inset-0 flex items-center justify-center bg-black/0 opacity-0 transition-all duration-300 group-hover:bg-black/50 group-hover:opacity-100">
+                    <InstagramIcon className="size-8 text-white" />
+                  </div>
+                </Link>
+              ))}
+            </div>
+            <div data-reveal="up" className="mt-10 text-center">
+              <Link href={ajustes.instagramUrl} target="_blank" className={botonBorde}>
+                <InstagramIcon className="mr-2 size-4" />
+                {instagram.textoBoton}
               </Link>
-            ))}
+            </div>
           </div>
-          <div data-reveal="up" className="mt-10 text-center">
-            <Link href={INSTAGRAM_URL} target="_blank" className={botonBorde}>
-              <InstagramIcon className="mr-2 size-4" />
-              Síguenos en Instagram
-            </Link>
-          </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* Footer */}
       <footer className="border-t border-gold/20 bg-secondary/40">
@@ -638,7 +613,7 @@ export default function Home() {
 
           <div className="flex items-center gap-4">
             <Link
-              href={WHATSAPP_URL}
+              href={ajustes.whatsappUrl}
               target="_blank"
               aria-label="WhatsApp"
               className="flex size-9 items-center justify-center rounded-full border border-gold/30 text-foreground/80 transition-colors hover:border-gold hover:text-gold"
@@ -646,7 +621,7 @@ export default function Home() {
               <WhatsAppIcon className="size-4" />
             </Link>
             <Link
-              href={INSTAGRAM_URL}
+              href={ajustes.instagramUrl}
               target="_blank"
               aria-label="Instagram"
               className="flex size-9 items-center justify-center rounded-full border border-gold/30 text-foreground/80 transition-colors hover:border-gold hover:text-gold"
@@ -675,14 +650,14 @@ export default function Home() {
             <Link href="/reservas/nueva" className="hover:text-gold">
               Reservas
             </Link>
-            <Link href={WHATSAPP_URL} target="_blank" className="hover:text-gold">
+            <Link href={ajustes.whatsappUrl} target="_blank" className="hover:text-gold">
               Pedir por WhatsApp
             </Link>
-            <Link href={WHATSAPP_URL} target="_blank" className="hover:text-gold">
-              WhatsApp {PHONE_DISPLAY}
+            <Link href={ajustes.whatsappUrl} target="_blank" className="hover:text-gold">
+              WhatsApp {ajustes.telefono}
             </Link>
-            <Link href={`mailto:${EMAIL}`} className="hover:text-gold">
-              {EMAIL}
+            <Link href={`mailto:${ajustes.email}`} className="hover:text-gold">
+              {ajustes.email}
             </Link>
           </div>
 
