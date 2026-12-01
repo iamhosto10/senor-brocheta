@@ -1,6 +1,7 @@
 import { cache } from "react";
 import { sanityFetch } from "@/lib/sanity";
 import {
+  MENU_QUERY,
   PAGINA_INICIO_QUERY,
   SECCION_INSTAGRAM_QUERY,
   SEDES_QUERY,
@@ -208,4 +209,36 @@ export const getSedes = cache(async (): Promise<SeccionSedes> => {
     cierreTexto: d?.cierreTexto ?? "",
     sedes: d?.sedes ?? [],
   };
+});
+
+/* ───────────── Menú ───────────── */
+
+export type PlatoMenu = {
+  _key: string;
+  nombre: string;
+  precio: number;
+  descripcion?: string;
+  agotado: boolean;
+};
+
+export type CategoriaMenu = {
+  _key: string;
+  nombre: string;
+  slug: string;
+  alt: string;
+  fotoSecundariaAlt?: string;
+  foto: ImagenSanity;
+  fotoSecundaria?: ImagenSanity;
+  platos: PlatoMenu[];
+};
+
+export const getMenu = cache(async (): Promise<CategoriaMenu[]> => {
+  const d = await sanityFetch<{ categorias?: CategoriaMenu[] } | null>(MENU_QUERY, {}, ["menu"]);
+  return (d?.categorias ?? [])
+    .map((c) => ({
+      ...c,
+      fotoSecundaria: c.fotoSecundaria?.asset ? c.fotoSecundaria : undefined,
+      platos: c.platos ?? [],
+    }))
+    .filter((c) => c.platos.length > 0);
 });

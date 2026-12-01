@@ -9,6 +9,7 @@
 import { createClient } from "@sanity/client";
 import { createReadStream } from "node:fs";
 import { basename } from "node:path";
+import { readFileSync } from "node:fs";
 
 const forzar = process.argv.includes("--forzar");
 const client = createClient({
@@ -244,3 +245,38 @@ await hacer("sedes", async () => ({
     },
   ],
 }));
+
+// ───────────────────────── Fase 4: menú ─────────────────────────
+await hacer("menu", async () => {
+  const categorias = JSON.parse(readFileSync("scripts/semilla/menu.json", "utf8"));
+  const foto = async (src) => {
+    const ruta = `scripts/semilla/menu-fotos/${basename(src)}`;
+    const asset = await client.assets.upload("image", createReadStream(ruta), { filename: basename(ruta) });
+    console.log(`  imagen ${basename(ruta)} → ${asset._id}`);
+    return { _type: "image", asset: { _type: "reference", _ref: asset._id } };
+  };
+  return {
+    _id: "menu",
+    _type: "menu",
+    categorias: await lista(categorias, async (c) => ({
+      _type: "categoria",
+      _key: c.slug,
+      nombre: c.nombre,
+      slug: { _type: "slug", current: c.slug },
+      foto: await foto(c.foto.src),
+      alt: c.foto.alt,
+      ...(c.fotoSecundaria && {
+        fotoSecundaria: await foto(c.fotoSecundaria.src),
+        fotoSecundariaAlt: c.fotoSecundaria.alt,
+      }),
+      platos: c.platos.map((p, i) => ({
+        _type: "plato",
+        _key: `${c.slug}-${i + 1}`,
+        nombre: p.nombre,
+        precio: p.precio,
+        ...(p.descripcion && { descripcion: p.descripcion }),
+        agotado: false,
+      })),
+    })),
+  };
+});

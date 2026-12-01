@@ -41,3 +41,15 @@ export const SEDES_QUERY = /* groq */ `
       foto{ ..., "lqip": asset->metadata.lqip }
     }
   }`;
+
+export const MENU_QUERY = /* groq */ `
+  *[_id == "menu"][0]{
+    "categorias": categorias[defined(slug.current) && defined(foto.asset)]{
+      _key, nombre, "slug": slug.current, alt, fotoSecundariaAlt,
+      foto{ ..., "lqip": asset->metadata.lqip },
+      fotoSecundaria{ ..., "lqip": asset->metadata.lqip },
+      "platos": platos[defined(nombre) && defined(precio)]{
+        _key, nombre, precio, descripcion, "agotado": coalesce(agotado, false)
+      }
+    }
+  }`;
