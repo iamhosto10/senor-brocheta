@@ -7,22 +7,15 @@ import { gsap, prefiereMenosMovimiento } from "./gsap";
 const TOTAL = 104; // /public/media/arma/f001.webp … f104.webp (2,5 fotogramas por segundo)
 const src = (i: number) => `/media/arma/f${String(i + 1).padStart(3, "0")}.webp`;
 
-/** Pasos del armado y el fotograma donde empieza cada uno. */
-const PASOS = [
-  { desde: 0, titulo: "Papas y salchicha", texto: "Recién salidas del aceite, crocantes por fuera." },
-  { desde: 20, titulo: "Las salsas", texto: "La base que lo une todo." },
-  { desde: 33, titulo: "Repollo fresco", texto: "Para el contraste que no puede faltar." },
-  { desde: 58, titulo: "Queso", texto: "Sin miedo, que cubra todo." },
-  { desde: 69, titulo: "Maíz", texto: "El toque dulce." },
-  { desde: 74, titulo: "Tocineta", texto: "Picada y dorada." },
-  { desde: 83, titulo: "Salsa final", texto: "El hilo que corona el plato." },
-  { desde: 98, titulo: "Lista", texto: "Ahora sí: a compartir." },
-];
+/** Fotograma donde empieza cada paso (va atado a la animación; los textos vienen de Sanity). */
+const DESDE = [0, 20, 33, 58, 69, 74, 83, 98];
+
+export type PasoArma = { titulo: string; texto: string };
 
 function pasoDe(frame: number) {
   let p = 0;
-  PASOS.forEach((paso, i) => {
-    if (frame >= paso.desde) p = i;
+  DESDE.forEach((desde, i) => {
+    if (frame >= desde) p = i;
   });
   return p;
 }
@@ -31,7 +24,17 @@ function pasoDe(frame: number) {
  * La salchipapa se arma mientras el visitante hace scroll: la sección queda
  * fija y cada movimiento avanza los fotogramas dibujados en un canvas.
  */
-export function AsiSeArma() {
+export function AsiSeArma({
+  etiqueta,
+  titulo1,
+  titulo2,
+  pasos: PASOS,
+}: {
+  etiqueta: string;
+  titulo1: string;
+  titulo2: string;
+  pasos: PasoArma[];
+}) {
   const raiz = useRef<HTMLElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const [paso, setPaso] = useState(0);
@@ -81,7 +84,7 @@ export function AsiSeArma() {
       imgs[TOTAL - 1] = ultima;
       ultima.onload = () => {
         ajustar();
-        setPaso(PASOS.length - 1);
+        setPaso(DESDE.length - 1);
       };
       window.addEventListener("resize", ajustar);
       return () => window.removeEventListener("resize", ajustar);
@@ -145,7 +148,7 @@ export function AsiSeArma() {
       id="asi-se-arma"
       ref={raiz}
       className="relative h-[100svh] overflow-hidden bg-black"
-      aria-label="Así se arma una salchipapa"
+      aria-label={`${titulo1} ${titulo2}`}
     >
       <canvas ref={canvas} className="absolute inset-0 h-full w-full" aria-hidden />
       <div className="absolute inset-0 bg-gradient-to-r from-black/85 via-black/30 to-transparent" aria-hidden />
@@ -154,11 +157,11 @@ export function AsiSeArma() {
       <div className="relative z-10 mx-auto flex h-full max-w-6xl flex-col justify-between px-5 pt-24 pb-10 md:justify-center">
         <div>
           <p className="text-[11px] font-semibold tracking-[0.35em] text-gold uppercase">
-            Capítulo 03 · De la cocina a tu mesa
+            Capítulo 03 · {etiqueta}
           </p>
           <h2 className="mt-3 text-4xl font-extrabold tracking-tight text-white uppercase sm:text-6xl">
-            Así se arma
-            <span className="block text-gold">una salchipapa</span>
+            {titulo1}
+            <span className="block text-gold">{titulo2}</span>
           </h2>
         </div>
 

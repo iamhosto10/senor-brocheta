@@ -11,7 +11,19 @@ import { Letras } from "./letras";
  * letra por letra cuando sale la pantalla de carga, y al hacer scroll el
  * titular se aleja mientras el video se acerca.
  */
-export function Hero({ whatsappUrl }: { whatsappUrl: string }) {
+export function Hero({
+  whatsappUrl,
+  etiqueta,
+  linea1,
+  linea2,
+  subtitulo,
+}: {
+  whatsappUrl: string;
+  etiqueta: string;
+  linea1: string;
+  linea2: string;
+  subtitulo: string;
+}) {
   const raiz = useRef<HTMLElement>(null);
 
   useEffect(() => {
@@ -62,17 +74,17 @@ export function Hero({ whatsappUrl }: { whatsappUrl: string }) {
 
       <div className="hero-contenido relative z-10 flex w-full flex-col items-center px-4 text-center">
         <p className="hero-sub mb-4 text-[11px] font-semibold tracking-[0.35em] text-gold uppercase sm:text-xs">
-          Salchipapas y hamburguesas · Valledupar
+          {etiqueta}
         </p>
         <h1
-          aria-label="El mejor sabor se comparte"
+          aria-label={`${linea1} ${linea2}`}
           className="hero-titulo font-display leading-[1.02] md:leading-[0.88] text-white drop-shadow-[0_8px_40px_rgba(0,0,0,0.55)]"
         >
-          <Letras texto="el mejor sabor" className="block text-[16vw] md:text-[13vw]" />
-          <Letras texto="se comparte" className="block text-[16vw] text-gold md:text-[13vw]" />
+          <Letras texto={linea1} className="block text-[16vw] md:text-[13vw]" />
+          <Letras texto={linea2} className="block text-[16vw] text-gold md:text-[13vw]" />
         </h1>
         <p className="hero-sub mt-6 max-w-xl text-pretty text-base text-white/85 sm:text-lg">
-          Ven con tu familia y amigos, nosotros ponemos el sabor.
+          {subtitulo}
         </p>
         <div className="hero-sub mt-7 flex flex-wrap items-center justify-center gap-3">
           <Link

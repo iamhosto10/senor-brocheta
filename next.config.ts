@@ -1,6 +1,10 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Las fotos editables viven en el CDN de Sanity (ver components/sanity-image.tsx).
+  images: {
+    remotePatterns: [{ protocol: "https", hostname: "cdn.sanity.io", port: "" }],
+  },
   // Los videos y fotogramas de la portada pesan: que el navegador los guarde
   // un día y los revalide en segundo plano en vez de pedirlos en cada visita.
   async headers() {

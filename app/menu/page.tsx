@@ -10,8 +10,11 @@ import {
 import { CategoriasNav } from "@/components/menu/categorias-nav";
 import { RappiLink } from "@/components/rappi-link";
 import { RevealObserver } from "@/components/reveal-observer";
-import { MENU, formatoPrecio, sinTildes } from "@/lib/menu";
-import { INSTAGRAM_URL, RAPPI_URL, SITE_URL, WHATSAPP_URL } from "@/lib/sitio";
+import { formatoPrecio, sinTildes } from "@/lib/menu";
+import { getAjustesSitio, getMenu, type CategoriaMenu } from "@/lib/contenido";
+import SanityImage from "@/components/sanity-image";
+import { urlFor } from "@/lib/sanityImage";
+import { SITE_URL } from "@/lib/sitio";
 import { textoTriumph } from "@/lib/triumph";
 
 const TITULO = "Menú y precios | Señor Brocheta Valledupar";
@@ -47,7 +50,8 @@ export const metadata: Metadata = {
 };
 
 /** Datos estructurados para Google: el menú completo con descripciones y precios. */
-const menuJsonLd = {
+function crearMenuJsonLd(MENU: CategoriaMenu[]) {
+  return {
   "@context": "https://schema.org",
   "@type": "Menu",
   "@id": `${SITE_URL}/menu#menu`,
@@ -59,7 +63,7 @@ const menuJsonLd = {
     "@type": "MenuSection",
     name: categoria.nombre,
     url: `${SITE_URL}/menu#${categoria.slug}`,
-    image: `${SITE_URL}${categoria.foto.src}`,
+    image: urlFor(categoria.foto).width(1000).auto("format").url(),
     hasMenuItem: categoria.platos.map((plato) => ({
       "@type": "MenuItem",
       name: plato.nombre,
@@ -68,10 +72,12 @@ const menuJsonLd = {
         "@type": "Offer",
         price: plato.precio,
         priceCurrency: "COP",
+        ...(plato.agotado && { availability: "https://schema.org/OutOfStock" }),
       },
     })),
   })),
-};
+  };
+}
 
 const migasJsonLd = {
   "@context": "https://schema.org",
@@ -89,7 +95,9 @@ const botonBorde = cn(boton, "border-2 border-gold text-foreground hover:bg-gold
 
 const json = (datos: object) => JSON.stringify(datos).replace(/</g, "\\u003c");
 
-export default function MenuPage() {
+export default async function MenuPage() {
+  const [ajustes, MENU] = await Promise.all([getAjustesSitio(), getMenu()]);
+  const menuJsonLd = crearMenuJsonLd(MENU);
   return (
     <div className="menu-pagina flex flex-col bg-black">
       <script
@@ -101,7 +109,7 @@ export default function MenuPage() {
         dangerouslySetInnerHTML={{ __html: json(migasJsonLd) }}
       />
       <RevealObserver />
-      <FloatingContact whatsappUrl={WHATSAPP_URL} instagramUrl={INSTAGRAM_URL} />
+      <FloatingContact whatsappUrl={ajustes.whatsappUrl} instagramUrl={ajustes.instagramUrl} />
 
       {/* Banner con el título y las migas de pan */}
       <section className="relative isolate flex h-[44svh] min-h-[300px] items-center justify-center overflow-hidden">
@@ -215,9 +223,11 @@ export default function MenuPage() {
                         data-reveal="image"
                         className="relative aspect-square overflow-hidden rounded-md ring-1 ring-gold/20 lg:aspect-[4/5]"
                       >
-                        <Image
-                          src={categoria.foto.src}
-                          alt={categoria.foto.alt}
+                        <SanityImage
+                          image={categoria.foto}
+                          alt={categoria.alt}
+                          placeholder={categoria.foto.lqip ? "blur" : "empty"}
+                          blurDataURL={categoria.foto.lqip}
                           fill
                           sizes="(min-width: 1024px) 480px, (min-width: 448px) 448px, 100vw"
                           className="object-cover"
@@ -232,9 +242,9 @@ export default function MenuPage() {
                             impar ? "left-3 lg:left-[-2.5rem]" : "right-3 lg:right-[-2.5rem]"
                           )}
                         >
-                          <Image
-                            src={categoria.fotoSecundaria.src}
-                            alt={categoria.fotoSecundaria.alt}
+                          <SanityImage
+                            image={categoria.fotoSecundaria}
+                            alt={categoria.fotoSecundariaAlt ?? ""}
                             fill
                             sizes="(min-width: 1024px) 200px, 38vw"
                             className="object-cover"
@@ -258,13 +268,20 @@ export default function MenuPage() {
 
                     <ul className="mt-6 divide-y divide-white/10">
                       {categoria.platos.map((plato) => (
-                        <li key={plato.nombre} className="py-4">
+                        <li key={plato._key} className="py-4">
                           <div className="flex items-baseline justify-between gap-4">
                             <h3 className="text-base font-semibold text-white">
                               {plato.nombre}
                             </h3>
                             <span className="shrink-0 text-base font-bold text-gold tabular-nums">
-                              {formatoPrecio(plato.precio)}
+                              {plato.agotado && (
+                                <span className="mr-2 rounded-full border border-white/25 px-2 py-0.5 text-[10px] font-semibold tracking-[0.15em] text-white/60 uppercase">
+                                  Agotado
+                                </span>
+                              )}
+                              <span className={plato.agotado ? "text-white/40 line-through" : undefined}>
+                                {formatoPrecio(plato.precio)}
+                              </span>
                             </span>
                           </div>
                           {plato.descripcion && (
@@ -294,10 +311,10 @@ export default function MenuPage() {
             Dangond.
           </p>
           <div data-reveal="up" className="mt-8 flex flex-wrap items-center justify-center gap-3">
-            <RappiLink href={RAPPI_URL} className={botonRojo}>
+            <RappiLink href={ajustes.rappiUrl} className={botonRojo}>
               Pedir por Rappi
             </RappiLink>
-            <Link href={WHATSAPP_URL} target="_blank" className={botonBorde}>
+            <Link href={ajustes.whatsappUrl} target="_blank" className={botonBorde}>
               <WhatsAppIcon className="mr-2 size-4" />
               Pedir por WhatsApp
             </Link>
@@ -330,7 +347,7 @@ export default function MenuPage() {
             <Link href="/reservas/nueva" className="hover:text-gold">
               Reservas
             </Link>
-            <Link href={INSTAGRAM_URL} target="_blank" className="inline-flex items-center gap-1.5 hover:text-gold">
+            <Link href={ajustes.instagramUrl} target="_blank" className="inline-flex items-center gap-1.5 hover:text-gold">
               <InstagramIcon className="size-3.5" />
               @sr.brocheta
             </Link>
